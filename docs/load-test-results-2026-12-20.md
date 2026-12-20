@@ -39,9 +39,9 @@ Postgres container was reused with existing data (see invariants: 20 accounts an
 | Checks (transfer created = 201) | 100% (12001/12001) | 100% (12001/12001) |
 | Threshold p95<200ms | pass | pass |
 | Threshold error rate<1% | pass | pass |
-| Max VUs used | 2 | 3 |
+| Max VUs used | 3 | 2 |
 
-An earlier run with the exact README command (no p99 flag) gave 199.15 req/s, p50 3.4 ms, p90 4.67 ms, p95 5.92 ms, max 232 ms, 0% errors, both thresholds pass. Max VUs used was 4, far below the 50 allocated. Raw output: `k6-run0-readme-exact.txt`, `k6-run1.txt`, `k6-run2.txt` (session scratchpad, not in repo).
+An earlier run with the exact README command (no p99 flag) gave 199.15 req/s, p50 3.4 ms, p90 4.67 ms, p95 5.92 ms, max 232 ms, 0% errors, both thresholds pass. Max VUs used was 4, far below the 50 allocated. Raw k6 output is not committed.
 
 The offered load (200/s) was fixed by the executor, so req/s reflects the target rate, not maximum capacity. The test did not find the saturation point.
 
@@ -62,5 +62,5 @@ The offered load (200/s) was fixed by the executor, so req/s reflects the target
 - Laptop, single machine: app, Postgres, Kafka, Redis and k6 all compete for the same 8 CPUs and the OrbStack VM has only 3.9 GiB RAM.
 - Loopback network, no real network latency, no TLS, no proxy.
 - Postgres reused an existing data directory, so table sizes were not from an empty start.
-- Only one scenario, one fixed rate, 60 s per run, 2 measured runs (plus one earlier). No warm-up separation (JIT warm-up probably explains the larger p99/max in run 1).
+- Only one scenario, one fixed rate, 60 s per run, 2 measured runs (plus one earlier). No separate warm-up phase; the p99 difference between runs (24 ms vs 13 ms) is within run-to-run noise for a 60 s laptop test and has no confirmed cause.
 - Not production numbers.
