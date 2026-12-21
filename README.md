@@ -112,6 +112,21 @@ A [k6](https://k6.io) script lives in [`load-test/transfers.js`](load-test/trans
 docker run --rm -i --network host -e BASE_URL=http://localhost:8080 grafana/k6 run - < load-test/transfers.js
 ```
 
+Local result (2026-12-20, laptop, app + Postgres + Kafka + Redis + k6 on one machine), fixed load of
+200 transfers/s for 60 s:
+
+| Metric | Run 1 | Run 2 |
+|---|---|---|
+| Throughput | 200.1 req/s | 200.3 req/s |
+| p95 latency | 6.7 ms | 5.2 ms |
+| p99 latency | 24.5 ms | 13.1 ms |
+| Errors | 0% | 0% |
+
+After the runs, read-only checks confirmed the ledger invariants: total debits equal total credits,
+every account balance equals the sum of its entries, and no customer balance is negative. The rate
+was fixed, so these numbers are not a capacity limit. Details and limitations:
+[`docs/load-test-results-2026-12-20.md`](docs/load-test-results-2026-12-20.md).
+
 ## Observability
 
 Metrics are exposed at `/actuator/prometheus`. A local Prometheus + Grafana stack is included:
